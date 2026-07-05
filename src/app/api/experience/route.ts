@@ -1,0 +1,102 @@
+import { eq } from "drizzle-orm";
+import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { experience } from "@/lib/db/schema";
+
+export async function GET() {
+  if (!db) {
+    return NextResponse.json({ message: "Database not configured" }, { status: 500 });
+  }
+
+  const rows = await db.select().from(experience);
+  return NextResponse.json(rows);
+}
+
+export async function POST(request: Request) {
+  try {
+    await requireAdmin();
+    if (!db) {
+      return NextResponse.json({ message: "Database not configured" }, { status: 500 });
+    }
+
+    const body = await request.json();
+    const [created] = await db
+      .insert(experience)
+      .values({
+        title: body.title,
+        company: body.company,
+        period: body.period,
+        description: body.description ?? [],
+        sortOrder: body.sortOrder ?? 0,
+      })
+      .returning();
+
+    return NextResponse.json(created, { status: 201 });
+  } catch (error) {
+    if (error instanceof Error && error.message === "Unauthorized") {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    return NextResponse.json({ message: "Failed to create experience" }, { status: 500 });
+  }
+}
+
+export async function PUT(request: Request) {
+  try {
+    await requireAdmin();
+    if (!db) {
+      return NextResponse.json({ message: "Database not configured" }, { status: 500 });
+    }
+
+    const body = await request.json();
+    if (!body.id) {
+      return NextResponse.json({ message: "Experience id is required" }, { status: 400 });
+    }
+
+    const [updated] = await db
+      .update(experience)
+      .set({
+        title: body.title,
+        company: body.company,
+        period: body.period,
+        description: body.description ?? [],
+        sortOrder: body.sortOrder ?? 0,
+      })
+      .where(eq(experience.id, body.id))
+      .returning();
+
+    return NextResponse.json(updated);
+  } catch (error) {
+    if (error instanceof Error && error.message === "Unauthorized") {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    return NextResponse.json({ message: "Failed to update experience" }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: Request) {
+  try {
+    await requireAdmin();
+    if (!db) {
+      return NextResponse.json({ message: "Database not configured" }, { status: 500 });
+    }
+
+    const { searchParams } = new URL(request.url);
+    const id = Number(searchParams.get("id"));
+
+    if (!id) {
+      return NextResponse.json({ message: "Experience id is required" }, { status: 400 });
+    }
+
+    await db.delete(experience).where(eq(experience.id, id));
+    return NextResponse.json({ message: "Deleted" });
+  } catch (error) {
+    if (error instanceof Error && error.message === "Unauthorized") {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    return NextResponse.json({ message: "Failed to delete experience" }, { status: 500 });
+  }
+}
