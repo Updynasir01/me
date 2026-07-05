@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import type { Project } from "@/lib/db/schema";
 
 const emptyProject = {
@@ -122,12 +123,13 @@ export default function ProjectsAdminPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-semibold text-[#37352f]">Projects</h2>
-        <p className="text-gray-600">Add, edit, or remove portfolio projects.</p>
-      </div>
+      <AdminPageHeader
+        emoji="📁"
+        title="Projects"
+        description="Add, edit, or remove portfolio projects."
+      />
 
-      <form onSubmit={handleSubmit} className="admin-panel-card space-y-4 p-6">
+      <form onSubmit={handleSubmit} className="notion-card space-y-4 p-6">
         <h3 className="text-lg font-semibold">{editingId ? "Edit Project" : "New Project"}</h3>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -201,7 +203,7 @@ export default function ProjectsAdminPage() {
 
       <div className="space-y-4">
         {projects.map((project) => (
-            <div key={project.id} className="admin-panel-card flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between">
+            <div key={project.id} className="notion-card flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between">
             <div>
               <h3 className="font-semibold text-[#37352f]">{project.title}</h3>
               <p className="text-sm text-gray-600">{project.description}</p>

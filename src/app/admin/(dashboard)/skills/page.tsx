@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import { iconOptions } from "@/lib/icons";
 import type { Skill } from "@/lib/db/schema";
 
@@ -97,12 +98,13 @@ export default function SkillsAdminPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-semibold text-[#37352f]">Skills</h2>
-        <p className="text-gray-600">Manage your skills and expertise cards.</p>
-      </div>
+      <AdminPageHeader
+        emoji="🛠️"
+        title="Skills"
+        description="Manage your skills and expertise cards."
+      />
 
-      <form onSubmit={handleSubmit} className="admin-panel-card space-y-4 p-6">
+      <form onSubmit={handleSubmit} className="notion-card space-y-4 p-6">
         <h3 className="text-lg font-semibold">{editingId ? "Edit Skill" : "New Skill"}</h3>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -162,7 +164,7 @@ export default function SkillsAdminPage() {
 
       <div className="space-y-4">
         {skills.map((skill) => (
-          <div key={skill.id} className="admin-panel-card flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between">
+          <div key={skill.id} className="notion-card flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between">
             <div>
               <h3 className="font-semibold text-[#37352f]">{skill.name}</h3>
               <p className="text-sm text-gray-600">{skill.level}</p>

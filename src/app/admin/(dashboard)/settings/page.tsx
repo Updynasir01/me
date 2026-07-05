@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import type { Settings } from "@/lib/db/schema";
 
 const fields: { key: keyof Settings; label: string; rows?: number }[] = [
@@ -82,12 +83,13 @@ export default function SettingsAdminPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-semibold text-[#37352f]">Site Settings</h2>
-        <p className="text-gray-600">Update hero, about, social links, and section quotes.</p>
-      </div>
+      <AdminPageHeader
+        emoji="⚙️"
+        title="Site Settings"
+        description="Update hero, about, social links, and section quotes."
+      />
 
-      <form onSubmit={handleSubmit} className="admin-panel-card space-y-4 p-6">
+      <form onSubmit={handleSubmit} className="notion-card space-y-4 p-6">
         {fields.map((field) => (
           <div key={field.key}>
             <label className="admin-label">{field.label}</label>

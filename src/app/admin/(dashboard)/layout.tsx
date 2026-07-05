@@ -12,12 +12,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
   }
 
   return (
-    <AdminShell
-      userName={session.user.name}
-      userEmail={session.user.email}
-      userImage={session.user.image}
-    >
-      {children}
-    </AdminShell>
+    <AdminShell userEmail={session.user.email}>{children}</AdminShell>
   );
 }
