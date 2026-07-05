@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { experience } from "@/lib/db/schema";
+import { revalidatePortfolio } from "@/lib/revalidate";
 
 export async function GET() {
   if (!db) {
@@ -10,7 +11,9 @@ export async function GET() {
   }
 
   const rows = await db.select().from(experience);
-  return NextResponse.json(rows);
+  return NextResponse.json(rows, {
+    headers: { "Cache-Control": "no-store" },
+  });
 }
 
 export async function POST(request: Request) {
@@ -32,6 +35,7 @@ export async function POST(request: Request) {
       })
       .returning();
 
+    revalidatePortfolio();
     return NextResponse.json(created, { status: 201 });
   } catch (error) {
     if (error instanceof Error && error.message === "Unauthorized") {
@@ -66,6 +70,7 @@ export async function PUT(request: Request) {
       .where(eq(experience.id, body.id))
       .returning();
 
+    revalidatePortfolio();
     return NextResponse.json(updated);
   } catch (error) {
     if (error instanceof Error && error.message === "Unauthorized") {
@@ -91,6 +96,7 @@ export async function DELETE(request: Request) {
     }
 
     await db.delete(experience).where(eq(experience.id, id));
+    revalidatePortfolio();
     return NextResponse.json({ message: "Deleted" });
   } catch (error) {
     if (error instanceof Error && error.message === "Unauthorized") {

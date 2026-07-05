@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Settings } from "@/lib/db/schema";
 
@@ -31,16 +32,18 @@ const fields: { key: keyof Settings; label: string; rows?: number }[] = [
 ];
 
 export default function SettingsAdminPage() {
+  const pathname = usePathname();
+  const router = useRouter();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    fetch("/api/settings")
+    fetch("/api/settings", { cache: "no-store" })
       .then((res) => res.json())
       .then(setSettings)
       .catch(() => setMessage("Failed to load settings"));
-  }, []);
+  }, [pathname]);
 
   const handleChange = (key: keyof Settings, value: string) => {
     if (!settings) return;
@@ -65,6 +68,7 @@ export default function SettingsAdminPage() {
       const updated = await response.json();
       setSettings(updated);
       setMessage("Settings saved successfully.");
+      router.refresh();
     } else {
       setMessage("Failed to save settings.");
     }

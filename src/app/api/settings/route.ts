@@ -4,10 +4,13 @@ import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { settings } from "@/lib/db/schema";
 import { getSettings } from "@/lib/queries";
+import { revalidatePortfolio } from "@/lib/revalidate";
 
 export async function GET() {
   const siteSettings = await getSettings();
-  return NextResponse.json(siteSettings);
+  return NextResponse.json(siteSettings, {
+    headers: { "Cache-Control": "no-store" },
+  });
 }
 
 export async function PUT(request: Request) {
@@ -22,6 +25,7 @@ export async function PUT(request: Request) {
 
     if (existing.length === 0) {
       const [created] = await db.insert(settings).values(body).returning();
+      revalidatePortfolio();
       return NextResponse.json(created);
     }
 
@@ -31,6 +35,7 @@ export async function PUT(request: Request) {
       .where(eq(settings.id, existing[0].id))
       .returning();
 
+    revalidatePortfolio();
     return NextResponse.json(updated);
   } catch (error) {
     if (error instanceof Error && error.message === "Unauthorized") {

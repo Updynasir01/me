@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { iconOptions } from "@/lib/icons";
 import type { Skill } from "@/lib/db/schema";
@@ -22,13 +23,15 @@ const emptySkill = {
 };
 
 export default function SkillsAdminPage() {
+  const pathname = usePathname();
+  const router = useRouter();
   const [skills, setSkills] = useState<Skill[]>([]);
   const [form, setForm] = useState(emptySkill);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [message, setMessage] = useState("");
 
   const loadSkills = () => {
-    fetch("/api/skills")
+    fetch("/api/skills", { cache: "no-store" })
       .then((res) => res.json())
       .then(setSkills)
       .catch(() => setMessage("Failed to load skills"));
@@ -36,7 +39,7 @@ export default function SkillsAdminPage() {
 
   useEffect(() => {
     loadSkills();
-  }, []);
+  }, [pathname]);
 
   const resetForm = () => {
     setForm(emptySkill);
@@ -63,6 +66,7 @@ export default function SkillsAdminPage() {
       setMessage(editingId ? "Skill updated." : "Skill created.");
       resetForm();
       loadSkills();
+      router.refresh();
     } else {
       const data = await response.json();
       setMessage(data.message ?? "Save failed");
@@ -87,6 +91,7 @@ export default function SkillsAdminPage() {
     if (response.ok) {
       loadSkills();
       setMessage("Skill deleted.");
+      router.refresh();
     }
   };
 

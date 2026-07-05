@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Experience } from "@/lib/db/schema";
 
@@ -12,13 +13,15 @@ const emptyExperience = {
 };
 
 export default function ExperienceAdminPage() {
+  const pathname = usePathname();
+  const router = useRouter();
   const [items, setItems] = useState<Experience[]>([]);
   const [form, setForm] = useState(emptyExperience);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [message, setMessage] = useState("");
 
   const loadExperience = () => {
-    fetch("/api/experience")
+    fetch("/api/experience", { cache: "no-store" })
       .then((res) => res.json())
       .then(setItems)
       .catch(() => setMessage("Failed to load experience"));
@@ -26,7 +29,7 @@ export default function ExperienceAdminPage() {
 
   useEffect(() => {
     loadExperience();
-  }, []);
+  }, [pathname]);
 
   const resetForm = () => {
     setForm(emptyExperience);
@@ -56,6 +59,7 @@ export default function ExperienceAdminPage() {
       setMessage(editingId ? "Experience updated." : "Experience created.");
       resetForm();
       loadExperience();
+      router.refresh();
     } else {
       const data = await response.json();
       setMessage(data.message ?? "Save failed");
@@ -79,6 +83,7 @@ export default function ExperienceAdminPage() {
     if (response.ok) {
       loadExperience();
       setMessage("Experience deleted.");
+      router.refresh();
     }
   };
 

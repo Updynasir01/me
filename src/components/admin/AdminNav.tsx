@@ -28,6 +28,7 @@ export default function AdminNav() {
             <Link
               key={link.href}
               href={link.href}
+              prefetch={false}
               className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                 pathname === link.href
                   ? "bg-[#2f80ed] text-white"
@@ -37,7 +38,7 @@ export default function AdminNav() {
               {link.label}
             </Link>
           ))}
-          <Link href="/" className="rounded-md px-3 py-2 text-sm font-medium text-[#37352f] hover:bg-[#eaf4fe]">
+          <Link href="/" prefetch={false} className="rounded-md px-3 py-2 text-sm font-medium text-[#37352f] hover:bg-[#eaf4fe]">
             View Site
           </Link>
           <button

@@ -8,6 +8,8 @@ import Contact from "@/components/portfolio/Contact";
 import Footer from "@/components/portfolio/Footer";
 import { getPortfolioData } from "@/lib/queries";
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   const { settings, projects, skills, experience } = await getPortfolioData();
 

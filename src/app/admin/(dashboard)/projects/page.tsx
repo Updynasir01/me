@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import type { Project } from "@/lib/db/schema";
@@ -16,6 +17,8 @@ const emptyProject = {
 };
 
 export default function ProjectsAdminPage() {
+  const pathname = usePathname();
+  const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
   const [form, setForm] = useState(emptyProject);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -23,7 +26,7 @@ export default function ProjectsAdminPage() {
   const [uploading, setUploading] = useState(false);
 
   const loadProjects = () => {
-    fetch("/api/projects")
+    fetch("/api/projects", { cache: "no-store" })
       .then((res) => res.json())
       .then(setProjects)
       .catch(() => setMessage("Failed to load projects"));
@@ -31,7 +34,7 @@ export default function ProjectsAdminPage() {
 
   useEffect(() => {
     loadProjects();
-  }, []);
+  }, [pathname]);
 
   const resetForm = () => {
     setForm(emptyProject);
@@ -85,6 +88,7 @@ export default function ProjectsAdminPage() {
       setMessage(editingId ? "Project updated." : "Project created.");
       resetForm();
       loadProjects();
+      router.refresh();
     } else {
       const data = await response.json();
       setMessage(data.message ?? "Save failed");
@@ -112,6 +116,7 @@ export default function ProjectsAdminPage() {
     if (response.ok) {
       loadProjects();
       setMessage("Project deleted.");
+      router.refresh();
     }
   };
 
