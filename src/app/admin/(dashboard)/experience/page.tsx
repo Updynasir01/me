@@ -94,7 +94,7 @@ export default function ExperienceAdminPage() {
         <p className="text-gray-600">Manage your work experience timeline.</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="notion-card space-y-4 p-6">
+      <form onSubmit={handleSubmit} className="admin-panel-card space-y-4 p-6">
         <h3 className="text-lg font-semibold">{editingId ? "Edit Experience" : "New Experience"}</h3>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -138,7 +138,7 @@ export default function ExperienceAdminPage() {
 
       <div className="space-y-4">
         {items.map((item) => (
-          <div key={item.id} className="notion-card flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between">
+          <div key={item.id} className="admin-panel-card flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between">
             <div>
               <h3 className="font-semibold text-[#37352f]">{item.title}</h3>
               <p className="text-sm text-gray-600">

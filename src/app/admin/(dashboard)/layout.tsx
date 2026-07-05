@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import AdminNav from "@/components/admin/AdminNav";
+import AdminShell from "@/components/admin/AdminShell";
 import { auth } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -12,9 +12,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f4f1]">
-      <AdminNav />
-      <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
-    </div>
+    <AdminShell
+      userName={session.user.name}
+      userEmail={session.user.email}
+      userImage={session.user.image}
+    >
+      {children}
+    </AdminShell>
   );
 }

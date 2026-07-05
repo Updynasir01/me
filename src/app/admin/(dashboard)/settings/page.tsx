@@ -87,7 +87,7 @@ export default function SettingsAdminPage() {
         <p className="text-gray-600">Update hero, about, social links, and section quotes.</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="notion-card space-y-4 p-6">
+      <form onSubmit={handleSubmit} className="admin-panel-card space-y-4 p-6">
         {fields.map((field) => (
           <div key={field.key}>
             <label className="admin-label">{field.label}</label>
